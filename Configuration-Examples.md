@@ -1,7 +1,3 @@
-In this example, we use [junegunn/vim-plug](https://github.com/junegunn/vim-plug) to install the required plugins.
-
-Also we use [Shougo/deoplete.nvim](https://github.com/Shougo/deoplete.nvim) as a completion plugin.
-
 ## Neovim example (for Neovim 0.5+)
 
 ```lua
