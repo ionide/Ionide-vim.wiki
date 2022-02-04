@@ -1,4 +1,135 @@
-## Neovim example with [nvim-cmp](https://github.com/hrsh7th/nvim-cmp/) (for Neovim 0.5+)
+## Minimal example with [deoplete](https://github.com/Shougo/deoplete.nvim) (for Neovim 0.5+)
+
+```vim
+"--------------------
+"   Basic Settings
+"--------------------
+
+set nocompatible
+
+if has("syntax")
+  syntax on
+endif
+filetype plugin on
+
+"-----------
+"  Plugins
+"-----------
+
+" Here we install the required plugins with vim-plug.
+function! s:install()
+
+  " This installs vim-plug automatically when missing.
+  " Remove this if .. endif if you don't need this.
+  if   empty(glob('~/.vim/autoload/plug.vim'))
+  \ || empty(glob('~/.local/share/nvim/site/autoload/plug.vim'))
+    silent !curl -fLo ~/.vim/autoload/plug.vim --create-dirs
+        \ https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim
+    silent !curl -fLo ~/.local/share/nvim/site/autoload/plug.vim --create-dirs
+        \ https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim
+    autocmd VimEnter * PlugInstall --sync | source $MYVIMRC
+  endif
+
+
+  call plug#begin('~/.vim/plugged')
+
+  " Don't use 'for': 'fsharp'. nvim-lspconfig loads ionide only when editing F# files.
+  " On Windows, use 'do': 'powershell -ExecutionPolicy Unrestricted .\install.ps1' instead.
+  Plug 'ionide/Ionide-vim', {
+      \ 'for':  'fsharp',
+      \ 'do':  'make fsautocomplete',
+      \}
+
+  Plug 'neovim/nvim-lspconfig'
+  if has('nvim')
+    Plug 'Shougo/deoplete.nvim', { 'do': ':UpdateRemotePlugins' }
+  else
+    Plug 'Shougo/deoplete.nvim'
+    Plug 'roxma/nvim-yarp'
+    Plug 'roxma/vim-hug-neovim-rpc'
+  endif
+  Plug 'deoplete-plugins/deoplete-lsp'
+
+  call plug#end()
+endfunction
+
+" Here we configure deoplete.
+" See https://github.com/Shougo/deoplete.nvim and https://github.com/deoplete-plugins/deoplete-lsp for details.
+function! s:deoplete()
+  let g:deoplete#enable_at_startup = 1
+endfunction
+
+" Here we configure nvim's LSP feature.
+function! s:nvim_lsp()
+lua << EOF
+  local opts = { noremap=true, silent=true }
+  -- Set your bindings for LSP features here.
+  vim.api.nvim_set_keymap('n', 'gD', '<cmd>lua vim.lsp.buf.declaration()<CR>', opts)
+  vim.api.nvim_set_keymap('n', 'gd', '<cmd>lua vim.lsp.buf.definition()<CR>', opts)
+  vim.api.nvim_set_keymap('n', 'K', '<cmd>lua vim.lsp.buf.hover()<CR>', opts)
+  vim.api.nvim_set_keymap('n', 'gi', '<cmd>lua vim.lsp.buf.implementation()<CR>', opts)
+  vim.api.nvim_set_keymap('n', '<C-k>', '<cmd>lua vim.lsp.buf.signature_help()<CR>', opts)
+  vim.api.nvim_set_keymap('n', '<space>wa', '<cmd>lua vim.lsp.buf.add_workspace_folder()<CR>', opts)
+  vim.api.nvim_set_keymap('n', '<space>wr', '<cmd>lua vim.lsp.buf.remove_workspace_folder()<CR>', opts)
+  vim.api.nvim_set_keymap('n', '<space>wl', '<cmd>lua print(vim.inspect(vim.lsp.buf.list_workspace_folders()))<CR>', opts)
+  vim.api.nvim_set_keymap('n', '<space>D', '<cmd>lua vim.lsp.buf.type_definition()<CR>', opts)
+  vim.api.nvim_set_keymap('n', '<space>rn', '<cmd>lua vim.lsp.buf.rename()<CR>', opts)
+  vim.api.nvim_set_keymap('n', '<space>ca', '<cmd>lua vim.lsp.buf.code_action()<CR>', opts)
+  vim.api.nvim_set_keymap('n', 'gr', '<cmd>lua vim.lsp.buf.references()<CR>', opts)
+  vim.api.nvim_set_keymap('n', '<space>e', '<cmd>lua vim.lsp.diagnostic.show_line_diagnostics()<CR>', opts)
+  vim.api.nvim_set_keymap('n', '[d', '<cmd>lua vim.lsp.diagnostic.goto_prev()<CR>', opts)
+  vim.api.nvim_set_keymap('n', ']d', '<cmd>lua vim.lsp.diagnostic.goto_next()<CR>', opts)
+  vim.api.nvim_set_keymap('n', '<space>q', '<cmd>lua vim.lsp.diagnostic.set_loclist()<CR>', opts)
+  vim.api.nvim_set_keymap('n', '<space>f', '<cmd>lua vim.lsp.buf.formatting()<CR>', opts)
+
+  -- Recommended: this makes the hover windows unfocusable.
+  vim.lsp.handlers["textDocument/hover"] = vim.lsp.with(
+    vim.lsp.handlers.hover, { focusable = false }
+  )
+
+  -- Optional: this changes the prefix of diagnostic texts.
+  vim.lsp.handlers["textDocument/publishDiagnostics"] = vim.lsp.with(
+   vim.lsp.diagnostic.on_publish_diagnostics, {
+     virtual_text = {
+       prefix = '!',
+     },
+   }
+  )
+EOF
+endfunction
+
+" Here we configure Ionide-vim.
+function! s:fsharp()
+  " If you use project-local fsautocomplete,
+  " append 'dotnet', before 'fsautocomplete'.
+  let g:fsharp#fsautocomplete_command =
+    \ [
+    \   'env', 'DOTNET_ROLL_FORWARD=LatestMajor',
+    \   'fsautocomplete',
+    \   '--background-service-enabled'
+    \ ]
+
+  " Recommended: show tooptip when you hold cursor over something for 1s.
+  if has('nvim') && exists('*nvim_open_win')
+    set updatetime=1000
+    augroup FSharpShowTooltip
+      autocmd!
+      autocmd CursorHold *.fs,*.fsi,*.fsx call fsharp#showTooltip()
+    augroup END
+  endif
+
+  " Recommended: Paket files are excluded from the project loader.
+  let g:fsharp#exclude_project_directories = ['paket-files']
+endfunction
+
+" Finally, we call each functions.
+call s:install()
+call s:fsharp()
+call s:deoplete()
+call s:nvim_lsp()
+```
+
+## Advanced example with [nvim-lspconfig](https://github.com/neovim/nvim-lspconfig) and [nvim-cmp](https://github.com/hrsh7th/nvim-cmp/) (for Neovim 0.5+)
 
 ```vim
 "--------------------
@@ -181,21 +312,50 @@ call s:nvim_cmp()
 call s:nvim_lsp()
 ```
 
-## LanguageClient-neovim example (for Vim 8.x or Neovim <0.5)
+## Minimal deoplete+LanguageClient-neovim example (for Vim 8.x or Neovim <0.5)
 
 ```vim
-" install dependencies
-function! s:installDependencies()
+"--------------------
+"   Basic Settings
+"--------------------
+
+set nocompatible
+
+if has("syntax")
+  syntax on
+endif
+filetype plugin on
+
+"-----------
+"  Plugins
+"-----------
+
+" Here we install the required plugins with vim-plug.
+function! s:install()
+
+  " This installs vim-plug automatically when missing.
+  " Remove this if .. endif if you don't need this.
+  if   empty(glob('~/.vim/autoload/plug.vim'))
+  \ || empty(glob('~/.local/share/nvim/site/autoload/plug.vim'))
+    silent !curl -fLo ~/.vim/autoload/plug.vim --create-dirs
+        \ https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim
+    silent !curl -fLo ~/.local/share/nvim/site/autoload/plug.vim --create-dirs
+        \ https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim
+    autocmd VimEnter * PlugInstall --sync | source $MYVIMRC
+  endif
+
   call plug#begin('~/.vim/plugged')
-  " LC-neovim
+
+  " On Windows, use 'do': 'powershell -ExecutionPolicy Unrestricted .\install.ps1' instead.
   Plug 'autozimu/LanguageClient-neovim', {
       \ 'branch': 'next',
       \ 'do': 'bash install.sh',
-    " \ 'do':  'powershell -ExecutionPolicy Unrestricted .\install.ps1' " for Windows
       \ }
-  Plug 'cohama/lexima.vim'
+  " On Windows, use 'do': 'powershell -ExecutionPolicy Unrestricted .\install.ps1' instead.
+  Plug 'ionide/Ionide-vim', {
+      \ 'do':  'make fsautocomplete',
+      \}
 
-  " deoplete
   if has('nvim')
     Plug 'Shougo/deoplete.nvim', { 'do': ':UpdateRemotePlugins' }
   else
@@ -204,39 +364,18 @@ function! s:installDependencies()
     Plug 'roxma/vim-hug-neovim-rpc'
   endif
 
-  " ionide-vim
-  Plug 'ionide/Ionide-vim', {
-      \ 'do':  'make fsautocomplete',
-    " \ 'do':  'powershell -ExecutionPolicy Unrestricted .\install.ps1' " for Windows
-      \}
-
   call plug#end()
 endfunction
-call s:installDependencies()
 
-" configure deoplete
-let g:deoplete#enable_at_startup = 1
-call deoplete#custom#option({
-  \ 'auto_complete_delay': 100,
-  \ })
-
-" configure Ionide-vim
-function! s:configureIonide()
-  " https://github.com/ionide/Ionide-vim#show-tooltips-on-cursorhold
-  if has('nvim') && exists('*nvim_open_win')
-    set updatetime=1000
-    augroup FSharpShowTooltip
-      autocmd!
-      autocmd CursorHold *.fs,*.fsi,*.fsx call fsharp#showTooltip()
-    augroup END
-  endif
-
-  let g:fsharp#exclude_project_directories = ['paket-files']
+" Here we configure deoplete.
+" See https://github.com/Shougo/deoplete.nvim and https://github.com/deoplete-plugins/deoplete-lsp for details.
+function! s:deoplete()
+  let g:deoplete#enable_at_startup = 1
 endfunction
-call s:configureIonide()
 
-" set bindings for LSP features
-function s:setLSPBindings()
+" Here we configure LC-neovim.
+" See https://github.com/autozimu/LanguageClient-neovim for details.
+function! s:lc_neovim()
   nnoremap <silent> xd :call LanguageClient#textDocument_definition()<CR>
   nnoremap <silent> xn :call LanguageClient#textDocument_rename()<CR>
   nnoremap <silent> xf :call LanguageClient#textDocument_formatting()<CR>
@@ -246,6 +385,38 @@ function s:setLSPBindings()
   nnoremap <silent> xs :call LanguageClient#textDocument_documentSymbol()<CR>
   nnoremap <silent> xa :call LanguageClient#textDocument_codeAction()<CR>
   nnoremap <silent> xx :call LanguageClient_contextMenu()<CR>
-endfunction()
-call s:setLSPBindings()
+endfunction
+
+" Here we configure Ionide-vim.
+function! s:fsharp()
+  " Required: for nvim users.
+  let g:fsharp#backend = 'languageclient-neovim'
+
+  " If you use project-local fsautocomplete,
+  " append 'dotnet', before 'fsautocomplete'.
+  let g:fsharp#fsautocomplete_command =
+    \ [
+    \   'env', 'DOTNET_ROLL_FORWARD=LatestMajor',
+    \   'fsautocomplete',
+    \   '--background-service-enabled'
+    \ ]
+
+  " Recommended: show tooptip when you hold cursor over something for 1s.
+  if has('nvim') && exists('*nvim_open_win')
+    set updatetime=1000
+    augroup FSharpShowTooltip
+      autocmd!
+      autocmd CursorHold *.fs,*.fsi,*.fsx call fsharp#showTooltip()
+    augroup END
+  endif
+
+  " Recommended: Paket files are excluded from the project loader.
+  let g:fsharp#exclude_project_directories = ['paket-files']
+endfunction
+
+" Finally, we call each functions.
+call s:install()
+call s:fsharp()
+call s:deoplete()
+call s:lc_neovim()
 ```
