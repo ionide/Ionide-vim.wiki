@@ -1,4 +1,4 @@
-## Minimal example with [deoplete](https://github.com/Shougo/deoplete.nvim) (for Neovim 0.5+)
+## With [deoplete](https://github.com/Shougo/deoplete.nvim) (for Neovim 0.5+)
 
 ```vim
 "--------------------
@@ -129,7 +129,7 @@ call s:deoplete()
 call s:nvim_lsp()
 ```
 
-## Advanced example with [nvim-lspconfig](https://github.com/neovim/nvim-lspconfig) and [nvim-cmp](https://github.com/hrsh7th/nvim-cmp/) (for Neovim 0.5+)
+## With [nvim-lspconfig](https://github.com/neovim/nvim-lspconfig) and [nvim-cmp](https://github.com/hrsh7th/nvim-cmp/) (for Neovim 0.5+)
 
 ```vim
 "--------------------
@@ -312,7 +312,7 @@ call s:nvim_cmp()
 call s:nvim_lsp()
 ```
 
-## Minimal deoplete+LanguageClient-neovim example (for Vim 8.x or Neovim <0.5)
+## With deoplete (for Vim 8.x or Neovim <0.5)
 
 ```vim
 "--------------------
