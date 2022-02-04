@@ -127,7 +127,7 @@ lua << EOF
   end
   local lspconfig = require('lspconfig')
   setup(require('ionide'))
-  -- -- add other sources here
+  -- -- add other languages here
   -- setup(lspconfig.ocamllsp)
   -- setup(lspconfig.ccls)
   
