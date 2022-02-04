@@ -126,9 +126,10 @@ lua << EOF
     }
   end
   local lspconfig = require('lspconfig')
-  setup(lspconfig.ocamllsp)
-  setup(lspconfig.ccls)
   setup(require('ionide'))
+  -- -- add other sources here
+  -- setup(lspconfig.ocamllsp)
+  -- setup(lspconfig.ccls)
   
   -- Recommended: this makes the hover windows unfocusable.
   vim.lsp.handlers["textDocument/hover"] = vim.lsp.with(
