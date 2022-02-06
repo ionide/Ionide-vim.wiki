@@ -33,12 +33,7 @@ function! s:install()
 
   call plug#begin('~/.vim/plugged')
 
-  " Don't use 'for': 'fsharp'. nvim-lspconfig loads ionide only when editing F# files.
-  " On Windows, use 'do': 'powershell -ExecutionPolicy Unrestricted .\install.ps1' instead.
-  Plug 'ionide/Ionide-vim', {
-      \ 'for':  'fsharp',
-      \ 'do':  'make fsautocomplete',
-      \}
+  Plug 'ionide/Ionide-vim'
 
   Plug 'neovim/nvim-lspconfig'
   if has('nvim')
@@ -167,10 +162,7 @@ function! s:install()
   call plug#begin('~/.vim/plugged')
 
   " Don't use 'for': 'fsharp'. nvim-lspconfig loads ionide only when editing F# files.
-  " On Windows, use 'do': 'powershell -ExecutionPolicy Unrestricted .\install.ps1' instead.
-  Plug 'ionide/Ionide-vim', {
-      \ 'do':  'make fsautocomplete',
-      \}
+  Plug 'ionide/Ionide-vim'
 
   Plug 'neovim/nvim-lspconfig'
   Plug 'hrsh7th/cmp-nvim-lsp', { 'branch': 'main' }
@@ -351,10 +343,8 @@ function! s:install()
       \ 'branch': 'next',
       \ 'do': 'bash install.sh',
       \ }
-  " On Windows, use 'do': 'powershell -ExecutionPolicy Unrestricted .\install.ps1' instead.
-  Plug 'ionide/Ionide-vim', {
-      \ 'do':  'make fsautocomplete',
-      \}
+
+  Plug 'ionide/Ionide-vim'
 
   if has('nvim')
     Plug 'Shougo/deoplete.nvim', { 'do': ':UpdateRemotePlugins' }
