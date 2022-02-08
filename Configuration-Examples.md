@@ -95,15 +95,6 @@ endfunction
 
 " Here we configure Ionide-vim.
 function! s:fsharp()
-  " If you use project-local fsautocomplete,
-  " append 'dotnet', before 'fsautocomplete'.
-  let g:fsharp#fsautocomplete_command =
-    \ [
-    \   'env', 'DOTNET_ROLL_FORWARD=LatestMajor',
-    \   'fsautocomplete',
-    \   '--background-service-enabled'
-    \ ]
-
   " Recommended: show tooptip when you hold cursor over something for 1s.
   if has('nvim') && exists('*nvim_open_win')
     set updatetime=1000
@@ -272,15 +263,6 @@ endfunction
 
 " Here we configure Ionide-vim.
 function! s:fsharp()
-  " If you use project-local fsautocomplete,
-  " append 'dotnet', before 'fsautocomplete'.
-  let g:fsharp#fsautocomplete_command =
-    \ [
-    \   'env', 'DOTNET_ROLL_FORWARD=LatestMajor',
-    \   'fsautocomplete',
-    \   '--background-service-enabled'
-    \ ]
-
   " Required: to be used with nvim-cmp.
   let g:fsharp#lsp_auto_setup = 0
 
@@ -381,15 +363,6 @@ endfunction
 function! s:fsharp()
   " Required: for nvim users.
   let g:fsharp#backend = 'languageclient-neovim'
-
-  " If you use project-local fsautocomplete,
-  " append 'dotnet', before 'fsautocomplete'.
-  let g:fsharp#fsautocomplete_command =
-    \ [
-    \   'env', 'DOTNET_ROLL_FORWARD=LatestMajor',
-    \   'fsautocomplete',
-    \   '--background-service-enabled'
-    \ ]
 
   " Recommended: show tooptip when you hold cursor over something for 1s.
   if has('nvim') && exists('*nvim_open_win')
