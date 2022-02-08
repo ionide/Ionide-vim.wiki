@@ -200,7 +200,7 @@ lua << EOF
       }),
       ['<CR>'] = cmp.mapping.confirm({ select = true }),
     },
-    sources = cmp.config.sources({ { name = 'nvim_lsp', keyword_length = 2 }, { name = 'vsnip' }, { name = 'buffer' } })
+    sources = cmp.config.sources({ { name = 'nvim_lsp' }, { name = 'vsnip' }, { name = 'buffer' } })
   })
 
   cmp.setup.cmdline('/', { sources = { { name = 'buffer' } } })
