@@ -3,7 +3,7 @@
 > We don't recommend `deoplete` as they say the development of the plugin is finished and so some missing
 > features (such as heredoc) will not be available with it.
 > However, using deoplete is still the fastest way to test if Ionide-vim is working correctly, so we leave
-> it as /an example of an absolute minimum configuration.
+> it as an example of an absolute minimum configuration.
 
 ```vim
 set nocompatible
@@ -22,124 +22,9 @@ call plug#end()
 let g:deoplete#enable_at_startup = 1
 ```
 
-## With [deoplete](https://github.com/Shougo/deoplete.nvim) (for Neovim 0.5+)
-
-```vim
-"--------------------
-"   Basic Settings
-"--------------------
-
-set nocompatible
-
-if has("syntax")
-  syntax on
-endif
-filetype plugin on
-
-"-----------
-"  Plugins
-"-----------
-
-" Here we install the required plugins with vim-plug.
-function! s:install()
-
-  " This installs vim-plug automatically when missing.
-  " Remove this if .. endif if you don't need this.
-  if   empty(glob('~/.vim/autoload/plug.vim'))
-  \ || empty(glob('~/.local/share/nvim/site/autoload/plug.vim'))
-    silent !curl -fLo ~/.vim/autoload/plug.vim --create-dirs
-        \ https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim
-    silent !curl -fLo ~/.local/share/nvim/site/autoload/plug.vim --create-dirs
-        \ https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim
-    autocmd VimEnter * PlugInstall --sync | source $MYVIMRC
-  endif
-
-
-  call plug#begin('~/.vim/plugged')
-
-  Plug 'ionide/Ionide-vim'
-
-  Plug 'neovim/nvim-lspconfig'
-  if has('nvim')
-    Plug 'Shougo/deoplete.nvim', { 'do': ':UpdateRemotePlugins' }
-  else
-    Plug 'Shougo/deoplete.nvim'
-    Plug 'roxma/nvim-yarp'
-    Plug 'roxma/vim-hug-neovim-rpc'
-  endif
-  Plug 'deoplete-plugins/deoplete-lsp'
-
-  call plug#end()
-endfunction
-
-" Here we configure deoplete.
-" See https://github.com/Shougo/deoplete.nvim and https://github.com/deoplete-plugins/deoplete-lsp for details.
-function! s:deoplete()
-  let g:deoplete#enable_at_startup = 1
-endfunction
-
-" Here we configure nvim's LSP feature.
-function! s:nvim_lsp()
-lua << EOF
-  local opts = { noremap=true, silent=true }
-  -- Set your bindings for LSP features here.
-  vim.api.nvim_set_keymap('n', 'gD', '<cmd>lua vim.lsp.buf.declaration()<CR>', opts)
-  vim.api.nvim_set_keymap('n', 'gd', '<cmd>lua vim.lsp.buf.definition()<CR>', opts)
-  vim.api.nvim_set_keymap('n', 'K', '<cmd>lua vim.lsp.buf.hover()<CR>', opts)
-  vim.api.nvim_set_keymap('n', 'gi', '<cmd>lua vim.lsp.buf.implementation()<CR>', opts)
-  vim.api.nvim_set_keymap('n', '<C-k>', '<cmd>lua vim.lsp.buf.signature_help()<CR>', opts)
-  vim.api.nvim_set_keymap('n', '<space>wa', '<cmd>lua vim.lsp.buf.add_workspace_folder()<CR>', opts)
-  vim.api.nvim_set_keymap('n', '<space>wr', '<cmd>lua vim.lsp.buf.remove_workspace_folder()<CR>', opts)
-  vim.api.nvim_set_keymap('n', '<space>wl', '<cmd>lua print(vim.inspect(vim.lsp.buf.list_workspace_folders()))<CR>', opts)
-  vim.api.nvim_set_keymap('n', '<space>D', '<cmd>lua vim.lsp.buf.type_definition()<CR>', opts)
-  vim.api.nvim_set_keymap('n', '<space>rn', '<cmd>lua vim.lsp.buf.rename()<CR>', opts)
-  vim.api.nvim_set_keymap('n', '<space>ca', '<cmd>lua vim.lsp.buf.code_action()<CR>', opts)
-  vim.api.nvim_set_keymap('n', 'gr', '<cmd>lua vim.lsp.buf.references()<CR>', opts)
-  vim.api.nvim_set_keymap('n', '<space>e', '<cmd>lua vim.lsp.diagnostic.show_line_diagnostics()<CR>', opts)
-  vim.api.nvim_set_keymap('n', '[d', '<cmd>lua vim.lsp.diagnostic.goto_prev()<CR>', opts)
-  vim.api.nvim_set_keymap('n', ']d', '<cmd>lua vim.lsp.diagnostic.goto_next()<CR>', opts)
-  vim.api.nvim_set_keymap('n', '<space>q', '<cmd>lua vim.lsp.diagnostic.set_loclist()<CR>', opts)
-  vim.api.nvim_set_keymap('n', '<space>f', '<cmd>lua vim.lsp.buf.formatting()<CR>', opts)
-
-  -- Recommended: this makes the hover windows unfocusable.
-  vim.lsp.handlers["textDocument/hover"] = vim.lsp.with(
-    vim.lsp.handlers.hover, { focusable = false }
-  )
-
-  -- Optional: this changes the prefix of diagnostic texts.
-  vim.lsp.handlers["textDocument/publishDiagnostics"] = vim.lsp.with(
-   vim.lsp.diagnostic.on_publish_diagnostics, {
-     virtual_text = {
-       prefix = '!',
-     },
-   }
-  )
-EOF
-endfunction
-
-" Here we configure Ionide-vim.
-function! s:fsharp()
-  " Recommended: show tooptip when you hold cursor over something for 1s.
-  if has('nvim') && exists('*nvim_open_win')
-    set updatetime=1000
-    augroup FSharpShowTooltip
-      autocmd!
-      autocmd CursorHold *.fs,*.fsi,*.fsx call fsharp#showTooltip()
-    augroup END
-  endif
-
-  " Recommended: Paket files are excluded from the project loader.
-  let g:fsharp#exclude_project_directories = ['paket-files']
-endfunction
-
-" Finally, we call each functions.
-call s:install()
-call s:fsharp()
-call s:deoplete()
-call s:nvim_lsp()
-```
-
 ## With [nvim-lspconfig](https://github.com/neovim/nvim-lspconfig) and [nvim-cmp](https://github.com/hrsh7th/nvim-cmp/) (for Neovim 0.5+)
+
+> This is the recommended way to use this plugin.
 
 ```vim
 "--------------------
@@ -172,7 +57,6 @@ function! s:install()
         \ https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim
     autocmd VimEnter * PlugInstall --sync | source $MYVIMRC
   endif
-
 
   call plug#begin('~/.vim/plugged')
 
@@ -290,7 +174,7 @@ function! s:fsharp()
   " Required: to be used with nvim-cmp.
   let g:fsharp#lsp_auto_setup = 0
 
-  " Recommended: show tooptip when you hold cursor over something for 1s.
+  " Recommended: show tooptip when you hold cursor over something for 1 second.
   if has('nvim') && exists('*nvim_open_win')
     set updatetime=1000
     augroup FSharpShowTooltip
@@ -311,6 +195,10 @@ call s:nvim_lsp()
 ```
 
 ## With deoplete (for Vim 8.x or Neovim <0.5)
+
+> nvim's lsp client is not available in vim and nvim<0.5. 
+> We again used deoplete to make the configuration simpler.
+> You can swap it to your favorite plugin if you want.
 
 ```vim
 "--------------------
