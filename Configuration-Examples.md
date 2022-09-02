@@ -1,4 +1,9 @@
-## The absolute minimum example for Neovim 0.5+
+## The absolute minimum example for Neovim 0.5+ with [deoplete](https://github.com/Shougo/deoplete.nvim)
+
+> We don't recommend `deoplete` as they say the development of the plugin is finished and so some missing
+> features (such as heredoc) will not be available with it.
+> However, using deoplete is still the fastest way to test if Ionide-vim is working correctly, so we leave
+> it as /an example of an absolute minimum configuration.
 
 ```vim
 set nocompatible
