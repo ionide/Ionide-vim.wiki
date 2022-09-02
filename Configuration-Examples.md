@@ -1,3 +1,22 @@
+## The absolute minimum example for Neovim 0.5+
+
+```vim
+set nocompatible
+
+syntax on
+filetype plugin on
+
+call plug#begin('~/.vim/plugged')
+
+Plug 'ionide/Ionide-vim'
+Plug 'Shougo/deoplete.nvim', { 'do': ':UpdateRemotePlugins' }
+Plug 'deoplete-plugins/deoplete-lsp'
+
+call plug#end()
+
+let g:deoplete#enable_at_startup = 1
+```
+
 ## With [deoplete](https://github.com/Shougo/deoplete.nvim) (for Neovim 0.5+)
 
 ```vim
